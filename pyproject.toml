@@ -1,0 +1,22 @@
+[project]
+name = "brieflyai"
+version = "0.1.0"
+description = "GenAI intelligence briefings delivered to your inbox"
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.31.0",
+    "beautifulsoup4>=4.12.0",
+    "boto3>=1.34.0",
+    "python-dotenv>=1.0.0",
+    "click>=8.1.0",
+    "jinja2>=3.1.0",
+    "feedparser>=6.0.0",
+    "pyyaml>=6.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project.scripts]
+brieflyai = "brieflyai.main:cli"

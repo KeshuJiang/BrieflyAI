@@ -1,0 +1,31 @@
+# BrieflyAI Configuration
+
+# Email settings
+email:
+  recipients:
+    - "your.email@example.com"
+  smtp_host: "smtp.gmail.com"
+  smtp_port: 587
+  sender_email: "your.sender@gmail.com"
+  # Set GMAIL_APP_PASSWORD env var (generate at https://myaccount.google.com/apppasswords)
+
+# AWS Bedrock settings
+bedrock:
+  region: "us-east-1"
+  model_id: "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
+  # Uses default AWS credentials (env vars, ~/.aws/credentials, or IAM role)
+
+# Data sources to scrape (toggle on/off)
+sources:
+  github_trending: true
+  hacker_news: true
+  hugging_face: true
+  reddit: true
+  arxiv: true
+  papers_with_code: true
+  aws_genai: true
+
+# Briefing settings
+briefing:
+  daily_max_items_per_source: 10
+  weekly_max_items_per_source: 20
