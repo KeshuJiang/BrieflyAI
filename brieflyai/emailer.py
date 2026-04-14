@@ -2,6 +2,7 @@ import logging
 import re
 import smtplib
 from datetime import date
+from email.mime.base import MIMEBase
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from pathlib import Path
@@ -94,6 +95,11 @@ def send_briefing(briefing_md: str, mode: str, config: dict) -> None:
 
         msg.attach(MIMEText(briefing_md, "plain"))
         msg.attach(MIMEText(html_content, "html"))
+
+        attachment = MIMEBase("text", "markdown")
+        attachment.set_payload(briefing_md.encode("utf-8"))
+        attachment.add_header("Content-Disposition", "attachment", filename=f"brieflyai-{mode}-{today}.md")
+        msg.attach(attachment)
 
         logger.info("Sending briefing to %s...", recipient)
         with smtplib.SMTP(smtp_host, smtp_port) as server:
