@@ -24,6 +24,28 @@ sources:
   arxiv: true
   papers_with_code: true
   aws_genai: true
+  kol_updates: true
+
+# KOL (Key Opinion Leader) tracking
+# Supported per-KOL fields:
+#   blog_rss    — RSS/Atom feed URL for personal blog
+#   youtube_rss — YouTube channel RSS URL
+#                 (https://www.youtube.com/feeds/videos.xml?channel_id=CHANNEL_ID)
+kols:
+  - name: "Simon Willison"
+    blog_rss: "https://simonwillison.net/atom/everything/"
+  - name: "Jeremy Howard"
+    youtube_rss: "https://www.youtube.com/feeds/videos.xml?channel_id=UCX7Y2qWriXpqocG97SFW2OQ"
+  - name: "Theo Browne"
+    youtube_rss: "https://www.youtube.com/feeds/videos.xml?channel_id=UCbRP3c757lWg9M-U7TyEkXA"
+  - name: "Jack Herrington"
+    youtube_rss: "https://www.youtube.com/feeds/videos.xml?channel_id=UC6vRUjYqDuoUsYsku86Lrsw"
+  - name: "Jeff Delaney (Fireship)"
+    youtube_rss: "https://www.youtube.com/feeds/videos.xml?channel_id=UCsBjURrPoezykLs9EqgamOA"
+  - name: "Nick Milo"
+    youtube_rss: "https://www.youtube.com/feeds/videos.xml?channel_id=UC85D7ERwhke7wVmM2aTKkBA"
+  - name: "Bryan Jenks"
+    youtube_rss: "https://www.youtube.com/feeds/videos.xml?channel_id=UC2eYFnH61tmytImy1mTYvhA"
 
 # Briefing settings
 briefing:

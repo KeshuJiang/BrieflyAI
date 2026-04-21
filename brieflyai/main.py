@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import click
 
 from .config import load_config
-from .scrapers import ALL_SCRAPERS
+from .scrapers import ALL_SCRAPERS, make_kol_scraper
 from .briefing_generator import generate_briefing
 from .emailer import send_briefing
 
@@ -19,6 +19,12 @@ def scrape_all(config: dict, max_items: int) -> dict[str, list[dict]]:
     """Run all enabled scrapers in parallel."""
     sources = config.get("sources", {})
     enabled = {name: fn for name, fn in ALL_SCRAPERS.items() if sources.get(name, True)}
+
+    # KOL tracker is config-driven — add it dynamically when enabled
+    if sources.get("kol_updates", True):
+        kols = config.get("kols", [])
+        if kols:
+            enabled["kol_updates"] = make_kol_scraper(kols)
 
     results = {}
     with ThreadPoolExecutor(max_workers=6) as executor:

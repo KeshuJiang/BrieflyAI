@@ -5,6 +5,7 @@ from .reddit import scrape_reddit
 from .arxiv import scrape_arxiv
 from .papers_with_code import scrape_papers_with_code
 from .aws_genai import scrape_aws_genai
+from .kol_tracker import make_kol_scraper
 
 ALL_SCRAPERS = {
     "github_trending": scrape_github_trending,

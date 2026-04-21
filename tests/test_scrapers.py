@@ -418,3 +418,108 @@ class TestAwsGenai:
         mock_parse.return_value = feed
         results = scrape_aws_genai(max_items=5)
         assert len(results[0]["description"]) <= 300
+
+
+# ---------------------------------------------------------------------------
+# KOL Tracker
+# ---------------------------------------------------------------------------
+
+from brieflyai.scrapers.kol_tracker import make_kol_scraper
+
+
+def _make_kol_entry(title="Post title", link="https://example.com/post", summary="Post summary", published="Mon, 14 Apr 2026 00:00:00 +0000"):
+    entry = MagicMock()
+    entry.get = lambda key, default="": {
+        "title": title,
+        "link": link,
+        "summary": summary,
+        "published": published,
+    }.get(key, default)
+    return entry
+
+
+def _make_kol_feed(entries):
+    feed = MagicMock()
+    feed.entries = entries
+    return feed
+
+
+class TestKolTracker:
+    def test_empty_kol_list_returns_empty(self):
+        scrape_kols = make_kol_scraper([])
+        assert scrape_kols() == []
+
+    @patch("brieflyai.scrapers.kol_tracker.feedparser.parse")
+    def test_blog_only_kol(self, mock_parse):
+        mock_parse.return_value = _make_kol_feed([_make_kol_entry(title="Blog post")])
+
+        scrape_kols = make_kol_scraper([{"name": "Simon Willison", "blog_rss": "https://simonwillison.net/atom/"}])
+        results = scrape_kols(max_items=5)
+
+        assert len(results) == 1
+        assert results[0]["source"] == "Blog/Simon Willison"
+        assert results[0]["metadata"]["type"] == "blog_post"
+
+    @patch("brieflyai.scrapers.kol_tracker.feedparser.parse")
+    def test_youtube_only_kol(self, mock_parse):
+        mock_parse.return_value = _make_kol_feed([_make_kol_entry(title="YouTube video")])
+
+        scrape_kols = make_kol_scraper([{"name": "Fireship", "youtube_rss": "https://www.youtube.com/feeds/videos.xml?channel_id=UCsBjURrPoezykLs9EqgamOA"}])
+        results = scrape_kols(max_items=5)
+
+        assert len(results) == 1
+        assert results[0]["source"] == "YouTube/Fireship"
+        assert results[0]["metadata"]["type"] == "youtube_video"
+
+    @patch("brieflyai.scrapers.kol_tracker.feedparser.parse")
+    def test_all_sources_kol(self, mock_parse):
+        mock_parse.return_value = _make_kol_feed([_make_kol_entry()])
+
+        kol = {
+            "name": "Test KOL",
+            "blog_rss": "https://blog.example.com/rss",
+            "youtube_rss": "https://www.youtube.com/feeds/videos.xml?channel_id=ABC",
+        }
+        scrape_kols = make_kol_scraper([kol])
+        results = scrape_kols(max_items=10)
+
+        sources = {r["source"] for r in results}
+        assert "Blog/Test KOL" in sources
+        assert "YouTube/Test KOL" in sources
+
+    # --- General ---
+
+    @patch("brieflyai.scrapers.kol_tracker.feedparser.parse")
+    def test_respects_max_items(self, mock_parse):
+        entries = [_make_kol_entry(title=f"Post {i}") for i in range(5)]
+        mock_parse.return_value = _make_kol_feed(entries)
+
+        kols = [{"name": f"KOL {i}", "blog_rss": f"https://blog{i}.example.com/rss"} for i in range(3)]
+        scrape_kols = make_kol_scraper(kols)
+        results = scrape_kols(max_items=3)
+
+        assert len(results) <= 3
+
+    @patch("brieflyai.scrapers.kol_tracker.feedparser.parse")
+    def test_result_schema(self, mock_parse):
+        mock_parse.return_value = _make_kol_feed([_make_kol_entry()])
+
+        scrape_kols = make_kol_scraper([{"name": "Simon Willison", "blog_rss": "https://simonwillison.net/atom/"}])
+        results = scrape_kols(max_items=5)
+
+        assert len(results) == 1
+        r = results[0]
+        for key in ("source", "title", "url", "description", "metadata"):
+            assert key in r
+        assert "author" in r["metadata"]
+        assert "published" in r["metadata"]
+        assert "type" in r["metadata"]
+
+    @patch("brieflyai.scrapers.kol_tracker.feedparser.parse")
+    def test_description_truncated_to_300(self, mock_parse):
+        mock_parse.return_value = _make_kol_feed([_make_kol_entry(summary="x" * 500)])
+
+        scrape_kols = make_kol_scraper([{"name": "Test", "blog_rss": "https://example.com/rss"}])
+        results = scrape_kols(max_items=5)
+
+        assert len(results[0]["description"]) <= 300
