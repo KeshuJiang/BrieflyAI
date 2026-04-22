@@ -1,12 +1,13 @@
 import logging
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
 
 import click
 
 from .config import load_config
 from .scrapers import ALL_SCRAPERS, make_kol_scraper
 from .briefing_generator import generate_briefing
-from .emailer import send_briefing
+from .emailer import render_email, send_briefing
 
 logging.basicConfig(
     level=logging.INFO,
@@ -50,7 +51,8 @@ def scrape_all(config: dict, max_items: int) -> dict[str, list[dict]]:
 @click.option("--config", "config_path", default=None, help="Path to config.yaml")
 @click.option("--dry-run", is_flag=True, help="Generate briefing but don't send email")
 @click.option("--output", "output_path", default=None, help="Save briefing to file")
-def cli(mode: str, config_path: str | None, dry_run: bool, output_path: str | None):
+@click.option("--debug", is_flag=True, help="Render email HTML to brieflyai_debug.html for IDE inspection (no email sent)")
+def cli(mode: str, config_path: str | None, dry_run: bool, output_path: str | None, debug: bool):
     """BrieflyAI - GenAI Intelligence Briefings delivered to your inbox."""
     config = load_config(config_path)
     briefing_config = config.get("briefing", {})
@@ -79,7 +81,12 @@ def cli(mode: str, config_path: str | None, dry_run: bool, output_path: str | No
             f.write(briefing)
         logger.info("Briefing saved to %s", output_path)
 
-    if dry_run:
+    if debug:
+        _, html_content, _ = render_email(briefing, mode)
+        debug_path = Path("brieflyai_debug.html")
+        debug_path.write_text(html_content, encoding="utf-8")
+        click.echo(f"Debug: email HTML written to {debug_path.resolve()}")
+    elif dry_run:
         click.echo("\n" + "=" * 60)
         click.echo(briefing)
         click.echo("=" * 60)

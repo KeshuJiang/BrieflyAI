@@ -6,6 +6,7 @@ from .arxiv import scrape_arxiv
 from .papers_with_code import scrape_papers_with_code
 from .aws_genai import scrape_aws_genai
 from .kol_tracker import make_kol_scraper
+from .github_genai_kb import scrape_github_genai_kb
 
 ALL_SCRAPERS = {
     "github_trending": scrape_github_trending,
@@ -15,4 +16,5 @@ ALL_SCRAPERS = {
     "arxiv": scrape_arxiv,
     "papers_with_code": scrape_papers_with_code,
     "aws_genai": scrape_aws_genai,
+    "github_genai_kb": scrape_github_genai_kb,
 }

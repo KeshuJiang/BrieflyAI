@@ -63,6 +63,24 @@ def _markdown_to_html(md: str) -> str:
     return "\n".join(html_lines)
 
 
+def render_email(briefing_md: str, mode: str) -> tuple[str, str, str]:
+    """Render briefing markdown into email components.
+
+    Returns (subject, html_content, today_iso).
+    """
+    today = date.today().isoformat()
+    mode_label = "Daily" if mode == "daily" else "Weekly"
+    subject = f"BrieflyAI {mode_label} GenAI Briefing - {today}"
+    template = Template(TEMPLATE_PATH.read_text())
+    html_content = template.render(
+        title=f"{mode_label} GenAI Briefing",
+        subtitle=f"Your {mode_label.lower()} digest of AI trends, techniques & projects",
+        content=_markdown_to_html(briefing_md),
+        date=today,
+    )
+    return subject, html_content, today
+
+
 def send_briefing(briefing_md: str, mode: str, config: dict) -> None:
     """Send the briefing via Gmail SMTP."""
     email_config = config["email"]
@@ -75,17 +93,7 @@ def send_briefing(briefing_md: str, mode: str, config: dict) -> None:
     if not password:
         raise ValueError("GMAIL_APP_PASSWORD not set. See .env.example")
 
-    today = date.today().isoformat()
-    mode_label = "Daily" if mode == "daily" else "Weekly"
-    subject = f"BrieflyAI {mode_label} GenAI Briefing - {today}"
-
-    template = Template(TEMPLATE_PATH.read_text())
-    html_content = template.render(
-        title=f"{mode_label} GenAI Briefing",
-        subtitle=f"Your {mode_label.lower()} digest of AI trends, techniques & projects",
-        content=_markdown_to_html(briefing_md),
-        date=today,
-    )
+    subject, html_content, today = render_email(briefing_md, mode)
 
     for recipient in recipients:
         msg = MIMEMultipart("alternative")

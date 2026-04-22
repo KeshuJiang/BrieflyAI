@@ -31,6 +31,28 @@ RAW DATA:
 {data}""",
     },
     {
+        "key": "genai_kb",
+        "heading": "## 📚 GenAI/LLM Knowledge Base",
+        "sources": ["github_genai_kb"],
+        "prompt": """\
+You are BrieflyAI, an expert GenAI analyst. Today is {date}.
+Given the raw data below from GitHub topic pages (RAG, knowledge-base, LLM applications), \
+write ONLY the "## 📚 GenAI/LLM Knowledge Base" section of a Daily GenAI Briefing.
+
+Highlight the 5 most popular open-source GenAI/LLM knowledge-base and RAG projects. \
+Use EXACTLY this format for each entry — no bullet lists, no deviations:
+
+### [owner/repo](url)
+One or two sentences describing what the project does.
+
+**Why it's notable:** One sentence on star count, community adoption, or standout use case.
+
+Only include genuinely notable items. Do not use --- horizontal rules between items. Output the section heading and content only.
+
+RAW DATA:
+{data}""",
+    },
+    {
         "key": "llm_updates",
         "heading": "## 🤖 Latest LLM Model Updates",
         "sources": ["hugging_face", "hacker_news", "reddit"],
@@ -126,6 +148,28 @@ Highlight the top 10 hottest open-source projects, tools, and releases from this
 - Community traction metrics
 
 Only include genuinely notable items. Use markdown. Do not use --- horizontal rules between items. Output the section heading and content only.
+
+RAW DATA:
+{data}""",
+    },
+    {
+        "key": "genai_kb",
+        "heading": "## 📚 GenAI/LLM Knowledge Base",
+        "sources": ["github_genai_kb"],
+        "prompt": """\
+You are BrieflyAI, an expert GenAI analyst. Week ending {date}.
+Given the raw data below from GitHub topic pages (RAG, knowledge-base, LLM applications), \
+write ONLY the "## 📚 GenAI/LLM Knowledge Base" section of a Weekly GenAI Briefing.
+
+Highlight the 5 most popular open-source GenAI/LLM knowledge-base and RAG projects. \
+Use EXACTLY this format for each entry — no bullet lists, no deviations:
+
+### [owner/repo](url)
+One or two sentences describing what the project does.
+
+**Why it's notable:** One sentence on star count, community adoption, or standout use case.
+
+Only include genuinely notable items. Do not use --- horizontal rules between items. Output the section heading and content only.
 
 RAW DATA:
 {data}""",
